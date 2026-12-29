@@ -51,3 +51,22 @@ def test_main_hibanal_nem_ir(tmp_path, monkeypatch):
 def test_csak_uj_kiszuri_a_mar_tanult_szavakat():
     vizsga = [dict(topic="rele", prompt="az a relé mi"), dict(topic="rele", prompt="mire jó a relé")]
     assert keszit.csak_uj(vizsga, [sor()]) == vizsga[1:]
+
+def test_uj_temak_beolvasasa():
+    temak = keszit.uj_temak("# megjegyzés\n\nto | a tó állóvíz. | a | tó | tóról | \n> mély a tó; úszhatok a tóban\n> van hal a tóban\n")
+    assert temak == [dict(az="to", valasz="a tó állóvíz.", n="a", a="tó", r="tóról", muszaki="", kerdesek=["mély a tó", "úszhatok a tóban", "van hal a tóban"])]
+
+def test_uj_temak_hianyos_sorra_hibat_ad():
+    with pytest.raises(ValueError, match="hat mező"):
+        keszit.uj_temak("to | a tó állóvíz.")
+
+def test_uj_tema_sablonokkal_kerul_a_tananyagba(monkeypatch):
+    monkeypatch.setattr(keszit, "uj_temak", lambda: [dict(az="to", valasz="a tó állóvíz.", n="a", a="tó", r="tóról", muszaki="", kerdesek=["mély a tó"])])
+    tanito, _ = keszit.osszeallit()
+    kerdesek = [x["user"] for x in tanito if x["topic"] == "to"]
+    assert "mi az a tó" in kerdesek and "mesélj a tóról" in kerdesek and "mély a tó" in kerdesek
+    assert "mire jó a tó" not in kerdesek
+
+def test_bovites_fajl_beolvasasa():
+    from temak_bovites import bovites_fajl
+    assert bovites_fajl("# megjegyzés\n\nvicc: mondj viccet; na, egy viccet\n") == {"vicc": ["mondj viccet", "na, egy viccet"]}

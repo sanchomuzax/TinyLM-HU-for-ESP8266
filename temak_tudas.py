@@ -50,7 +50,7 @@ TUDAS = [
 ("nap", "a nap egy izzó csillag. fényt és meleget ad a földnek.", "a", "nap", "napról",
  ["miért süt a nap", "miért meleg a nap", "csillag a nap", "milyen messze van a nap", "mitől világít a nap"], ["miért ragyog a nap"], "izzó csillag"),
 ("hold", "a hold a föld kísérője. nincs saját fénye, a napét veri vissza.", "a", "hold", "holdról",
- ["miért világít a hold", "miért fénylik a hold", "miért változik a hold alakja", "jártak már a holdon"], ["mitől fényes a hold"], "a föld kísérője"),
+ ["miért világít a hold", "miért fénylik a hold", "miért változik a hold alakja"], ["mitől fényes a hold"], "a föld kísérője"),
 ("fold", "a föld a mi bolygónk. egy év alatt kerüli meg a napot.", "a", "föld", "földről",
  ["milyen alakú a föld", "melyik bolygón élünk", "gömbölyű a föld", "mennyi idő alatt kerüli meg a föld a napot", "forog a föld"], ["melyik a mi bolygónk"], "a mi bolygónk"),
 ("csillagok", "a csillagok távoli, izzó gázgömbök. a legközelebbi csillag a nap.", None, None, None,

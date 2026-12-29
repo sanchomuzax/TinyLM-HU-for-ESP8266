@@ -8,8 +8,9 @@ from temak_beszelgetes import BESZELGETES, NEM_TUDOM
 from temak_bovites import BOVITES
 from temak_tudas import MUSZAKI, MUSZAKI_SABLONOK, SABLONOK, TUDAS
 
-MAPPA = Path(__file__).resolve().parent
+MAPPA = MAPPA_KOD = Path(__file__).resolve().parent
 BETUK = set(" abcdefghijklmnopqrstuvwxyzáéíóöőúüű0123456789.,?!'\":;()-/+")
+KIEJTVE_AZ = {"ssd"}  # betűzve olvassuk, magánhangzóval kezdődik
 MAX_KERDES, MAX_VALASZ, TO_HOSSZ = 120, 159, 5
 
 def ekezet_nelkul(s):
@@ -17,6 +18,20 @@ def ekezet_nelkul(s):
 
 def szavak(s, hossz=None):
     return [w[:hossz] for w in re.findall(r"[a-z0-9]+", ekezet_nelkul(s))]
+
+def uj_temak(szoveg=None):
+    """A temak_uj.txt témái. Témánként két sor: "azonosító | válasz | névelő | alapalak | -ról/-ről alak | M" és "> kérdés; kérdés"."""
+    if szoveg is None: szoveg = (MAPPA_KOD / "temak_uj.txt").read_text(encoding="utf-8")
+    temak = []
+    for sor in szoveg.splitlines():
+        if not sor.strip() or sor.startswith("#"): continue
+        if sor.startswith(">"):
+            temak[-1]["kerdesek"] += [k.strip() for k in sor[1:].split(";") if k.strip()]
+            continue
+        mezok = [m.strip() for m in sor.split("|")]
+        if len(mezok) != 6: raise ValueError("hat mező kell: " + sor)
+        temak.append(dict(zip(("az", "valasz", "n", "a", "r", "muszaki"), mezok), kerdesek=[]))
+    return temak
 
 def osszeallit():
     tanito, teszt = [], []
@@ -29,6 +44,10 @@ def osszeallit():
         osszes = list(dict.fromkeys([s.format(n=n, a=a, r=r) for s in sablon] + kerdesek + BOVITES.get(az, [])))
         tanito += [dict(user=k, assistant=valasz, group=i, topic=az) for k in osszes]
         teszt += [dict(prompt=k, expected_hint=kulcs, topic=az) for k in probak]
+    for i, t in enumerate(uj_temak(), alap + len(TUDAS)):
+        sablon = (SABLONOK + (MUSZAKI_SABLONOK if t["muszaki"] else [])) if t["a"] else []
+        osszes = dict.fromkeys([s.format(n=t["n"], a=t["a"], r=t["r"]) for s in sablon] + t["kerdesek"])
+        tanito += [dict(user=k, assistant=t["valasz"], group=i, topic=t["az"]) for k in osszes]
     return tanito, teszt
 
 def ellenoriz(tanito, teszt):
@@ -49,8 +68,8 @@ def ellenoriz(tanito, teszt):
         if x["expected_hint"] not in valasz[x["topic"]]: hibak.append("a kulcsszó nincs a válaszban: " + x["topic"])
         for t, v in valasz.items():
             if t != x["topic"] and x["expected_hint"] in v: hibak.append("a kulcsszó másik válaszban is szerepel: %s / %s" % (x["expected_hint"], t))
-    for az, _, n, a, *_ in TUDAS:
-        if a and (n == "az") != (ekezet_nelkul(a)[0] in "aeiou"): hibak.append("hibás névelő: %s %s" % (n, a))
+    for n, a in [(t[2], t[3]) for t in TUDAS] + [(t["n"], t["a"]) for t in uj_temak()]:
+        if a and (n == "az") != (ekezet_nelkul(a)[0] in "aeiou" or a in KIEJTVE_AZ): hibak.append("hibás névelő: %s %s" % (n, a))
     return sorted(set(hibak))
 
 def csak_uj(kerdesek, tanito):

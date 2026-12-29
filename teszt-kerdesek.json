@@ -71,12 +71,12 @@
  },
  {
   "prompt": "mekkora modell vagy",
-  "expected_hint": "negyedmillió",
+  "expected_hint": "négyszázezer",
   "topic": "meret"
  },
  {
   "prompt": "hány paraméterből állsz",
-  "expected_hint": "negyedmillió",
+  "expected_hint": "négyszázezer",
   "topic": "meret"
  },
  {

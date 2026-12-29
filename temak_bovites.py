@@ -1,5 +1,7 @@
 """További tanítókérdések témánként. A próba- és vizsgakérdések nem szerepelhetnek köztük, ezt a tesztek ellenőrzik."""
 
+from pathlib import Path
+
 BOVITES = {
 "koszones": [
  "szervusz", "szerbusz", "szió", "na helló", "kellemes délutánt", "kellemes estét", "jó napot morzsa", "szia te kis chip", "halihó", "itt vagy",
@@ -75,7 +77,7 @@ BOVITES = {
 "pontos_ido": [
  "mennyi idő van most", "hányat ütött az óra", "hány óra lehet", "délelőtt van vagy délután", "melyik nap van", "milyen napot írunk", "hétfő van",
  "szombat van ma", "hányadikát írunk", "mikor lesz hétvége", "melyik évben vagyunk", "melyik hónapban járunk", "milyen évszak van",
- "meg tudod mondani az időt", "mikor van húsvét", "hány nap van szilveszterig", "holnap hányadika",
+ "meg tudod mondani az időt", "hány nap van szilveszterig", "holnap hányadika",
 ],
 "vicc": [
  "mondj még egy viccet", "vicces kedvemben vagyok", "van humorod", "nevettetnél egy kicsit", "szeretnék nevetni", "dobj egy poént", "jöhet egy vicc",
@@ -134,22 +136,22 @@ BOVITES = {
 ],
 "nem_tudom": [
  "ki a magyar miniszterelnök", "ki az angol király", "ki a pápa", "ki a leggazdagabb ember", "ki a világ legerősebb embere", "ki nyeri a bajnokságot",
- "ki lőtte a gólt", "ki írta a himnuszt", "ki írta a pál utcai fiúkat", "ki találta fel a telefont", "ki fedezte fel amerikát", "mi anglia fővárosa",
+ "ki lőtte a gólt", "ki írta a pál utcai fiúkat", "ki találta fel a telefont", "mi anglia fővárosa",
  "mi lengyelország fővárosa", "mi oroszország fővárosa", "hol van peru", "melyik a legmagasabb hegy", "melyik a leghosszabb folyó a világon",
- "hány ország van európában", "mennyi kettő meg kettő", "mennyi öt meg hat", "mennyi tízszer tíz", "mennyi húsz mínusz nyolc",
- "mennyi a gyöke százhuszonegynek", "mennyi a pi értéke", "hogyan készül a lángos", "hogyan kell kenyeret sütni", "hogyan süssek húst",
- "mit főzzek ebédre", "mit főzzek vacsorára", "kell só a tésztába", "mikor volt az első világháború", "mikor volt a honfoglalás", "ki volt napóleon",
- "ki volt szent istván", "ki volt kossuth lajos", "hogy van angolul az alma", "hogy mondják angolul, hogy asztal", "beszélsz németül",
+ "mennyi kettő meg kettő", "mennyi öt meg hat", "mennyi tízszer tíz", "mennyi húsz mínusz nyolc",
+ "mennyi a gyöke százhuszonegynek", "hogyan kell kenyeret sütni", "hogyan süssek húst",
+ "mit főzzek ebédre", "mit főzzek vacsorára", "kell só a tésztába", "mikor volt az első világháború", 
+ "ki volt kossuth lajos", "hogy van angolul az alma", "hogy mondják angolul, hogy asztal", "beszélsz németül",
  "írj egy fogalmazást", "írd meg a házimat", "írj egy önéletrajzot", "írj egy kódot", "mennyibe kerül a benzin", "mennyibe kerül egy lakás",
  "mennyi a dollár árfolyama", "vegyek bitcoint", "melyik autót vegyem meg", "melyik a legjobb laptop", "milyen filmet nézzek", "ki játszik a filmben",
  "ki a legjobb focista", "mi megy a moziban", "fáj a hasam", "fáj a torkom, mit tegyek", "lázas vagyok", "beteg vagyok", "mitől múlik el a nátha",
- "hogyan hízzak", "hány kalória egy banán", "mennyit kell aludni", "melyik busz megy a térre", "mikor indul a vonat", "hol van a legközelebbi bolt",
+ "hogyan hízzak", "hány kalória egy banán", "melyik busz megy a térre", "mikor indul a vonat", "hol van a legközelebbi bolt",
  "hogyan jutok a pályaudvarra", "melyik a legjobb étterem", "kapcsold fel a lámpát", "indíts időzítőt", "hívj taxit", "küldj levelet",
  "tegyél fel zenét", "rendelj pizzát", "nyisd ki az ajtót", "mi a boldogság", "van élet a halál után", "mi lesz velem", "milyen számokat húznak ki",
  "kire hasonlítok", "hogyan legyek gazdag", "milyen horoszkópom van", "hogyan szedjek fel egy lányt", "hogyan cseréljek kereket",
- "hogyan mossak pulóvert", "mit vegyek anyának ajándékba", "milyen virágot vegyek", "mi az a kvantumfizika", "mi az a relativitáselmélet",
- "mi az a demokrácia", "mi az infláció", "hogyan adózzak", "mi az a fekete lyuk", "mi az a dinoszaurusz", "mekkora egy elefánt",
- "milyen gyors a gepárd", "hány foga van a cápának", "mit eszik a panda",
+ "hogyan mossak pulóvert", "mit vegyek anyának ajándékba", "milyen virágot vegyek", 
+ "hogyan adózzak", 
+ 
 ],
 "esp8266": [
  "mi az az esp nyolcvankettő hatvanhat", "milyen típusú chip vagy", "milyen processzoron futsz", "mennyibe kerül egy esp8266", "olcsó az esp8266",
@@ -157,7 +159,7 @@ BOVITES = {
 ],
 "mikrovezerlo": [
  "mire használják a mikrovezérlőt", "mi a mikrovezérlő feladata", "miben más a mikrovezérlő, mint a számítógép", "milyen gépekben van mikrovezérlő",
- "mi van a mosógép vezérlésében", "mit vezérel a mikrokontroller", "mit tud egy mikrovezérlő", "mi az az arduino", "a mikrovezérlő is számítógép",
+ "mi van a mosógép vezérlésében", "mit vezérel a mikrokontroller", "mit tud egy mikrovezérlő", "a mikrovezérlő is számítógép",
 ],
 "ram": [
  "mi az a memória", "mire való a memória a gépben", "mennyi ram kell", "elég a nyolc giga ram", "mi vész el kikapcsoláskor", "miért törlődik a ram",
@@ -170,7 +172,7 @@ BOVITES = {
 ],
 "wifi": [
  "hogyan jut el a wifi a telefonhoz", "vezeték nélküli hálózat", "mi az a vezeték nélküli internet", "átmegy a falon a wifi", "mitől lassú a wifi",
- "mivel működik a wifi", "mi az a router", "mit csinál a router", "hogyan terjed a wifi", "rádióhullám a wifi", "kábel nélküli kapcsolat",
+ "mivel működik a wifi", "hogyan terjed a wifi", "rádióhullám a wifi", "kábel nélküli kapcsolat",
 ],
 "led": [
  "mi az a fénykibocsátó dióda", "miért takarékos a led", "sokat fogyaszt a led", "led vagy izzó", "miért jobb a led az izzónál",
@@ -191,7 +193,7 @@ BOVITES = {
  "ellenállást kössek a led elé",
 ],
 "feszultseg": [
- "hány volt van a konnektorban", "hány volt a hálózat", "mitől folyik az áram", "mi hajtja az áramot", "mi a különbség a feszültség és az áram között",
+ "hány volt a hálózat", "mitől folyik az áram", "mi hajtja az áramot", "mi a különbség a feszültség és az áram között",
  "mekkora feszültség kell", "mi az a nagyfeszültség", "mi a feszültség egysége", "mire hasonlít a feszültség",
 ],
 "aram": [
@@ -224,7 +226,7 @@ BOVITES = {
  "lemerült az elem", "az akkumulátor mire jó",
 ],
 "magnes": [
- "mihez tapad a mágnes", "miért vonz a mágnes", "miért ragad a hűtőre a mágnes", "mi az északi pólus", "hogyan működik az iránytű",
+ "mihez tapad a mágnes", "miért vonz a mágnes", "miért ragad a hűtőre a mágnes", "mi az északi pólus", 
  "miért taszítja egymást két mágnes", "mit nem vonz a mágnes", "mágneses a vas", "milyen fémet vonz a mágnes", "vonzza az alumíniumot a mágnes",
 ],
 "raspberry": [
@@ -248,7 +250,7 @@ BOVITES = {
  "te is ai vagy", "gondolkodik a mesterséges intelligencia",
 ],
 "programozas": [
- "hogyan lehet programot írni", "hol kezdjem a programozást", "mivel kezdjem a programozást", "mi az a kód", "hogyan lesz valakiből programozó",
+ "hogyan lehet programot írni", "hol kezdjem a programozást", "mivel kezdjem a programozást", "hogyan lesz valakiből programozó",
  "programozó szeretnék lenni", "taníts programozni", "mennyi idő megtanulni programozni", "kódolni tanulok", "hogyan írjak programot",
  "gyerekek is tudnak programozni",
 ],
@@ -264,7 +266,7 @@ BOVITES = {
 ],
 "hold": [
  "miért van telihold", "miért fogy a hold", "milyen messze van a hold", "honnan van fénye a holdnak", "mi az a telihold", "mekkora a hold",
- "miért látszik éjjel a hold", "ki járt a holdon", "mi világít éjszaka az égen", "mi az a holdfogyatkozás", "a hold egy bolygó",
+ "miért látszik éjjel a hold", "ki járt a holdon", "mi világít éjszaka az égen", "a hold egy bolygó",
 ],
 "fold": [
  "hogy hívják a bolygónkat", "hol élünk az űrben", "hány éves a föld", "mekkora a föld", "lapos a föld", "miért gömbölyű a föld", "miért forog a föld",
@@ -272,13 +274,13 @@ BOVITES = {
  "hányadik bolygó a föld", "milyen bolygón lakunk", "milyen bolygó a föld", "miért jó a föld bolygó",
 ],
 "csillagok": [
- "mi ragyog éjszaka az égen", "mi az a hullócsillag", "melyik a legközelebbi csillag", "milyen forróak a csillagok", "mekkorák a csillagok",
+ "mi ragyog éjszaka az égen", "melyik a legközelebbi csillag", "milyen forróak a csillagok", "mekkorák a csillagok",
  "miből áll egy csillag", "miért pislognak a csillagok", "látni ma a csillagokat", "szereted a csillagokat", "miért látszanak este a csillagok",
  "csillagos az ég", "beszélj a csillagokról",
 ],
 "kek_eg": [
  "miért kék színű az ég", "mitől lesz kék az ég nappal", "miért nem piros az ég", "miért látjuk kéknek az eget", "honnan van az ég kék színe",
- "miért kék felettünk minden", "mi színezi kékre az eget", "miért pont kék az ég", "miért vörös a naplemente", "mi szórja szét a kék fényt",
+ "miért kék felettünk minden", "mi színezi kékre az eget", "miért pont kék az ég", "mi szórja szét a kék fényt",
  "miért kék a levegő", "kék az ég, de miért",
 ],
 "szivarvany": [
@@ -338,3 +340,11 @@ BOVITES = {
  "milyen folyó folyik magyarországon", "úsztál már a dunában",
 ],
 }
+
+def bovites_fajl(szoveg):
+    """A temak_regi.txt sorai: "azonosító: kérdés; kérdés"."""
+    sorok = [s.partition(":") for s in szoveg.splitlines() if s.strip() and not s.startswith("#")]
+    return {az.strip(): [k.strip() for k in kerdesek.split(";") if k.strip()] for az, _, kerdesek in sorok}
+
+_REGI = bovites_fajl((Path(__file__).resolve().parent / "temak_regi.txt").read_text(encoding="utf-8"))
+BOVITES = {az: BOVITES.get(az, []) + _REGI.get(az, []) for az in dict.fromkeys([*BOVITES, *_REGI])}

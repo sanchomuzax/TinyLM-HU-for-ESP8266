@@ -40,3 +40,8 @@ def test_minden_bovites_bekerul_a_sajat_temajaba():
     temak = {x["user"]: x["topic"] for x in TANITO}
     assert set(BOVITES) <= set(temak.values())
     assert all(temak[k] == az for az, kerdesek in BOVITES.items() for k in kerdesek)
+
+def test_uj_vizsga_a_letezo_temakra_kerdez():
+    vizsga = json.loads((GYOKER / "vizsga-uj-kerdesek.json").read_text(encoding="utf-8"))
+    assert {x["topic"] for x in vizsga} <= {x["topic"] for x in TANITO}
+    assert all(0 < len(x["prompt"]) <= MAX_KERDES for x in vizsga)

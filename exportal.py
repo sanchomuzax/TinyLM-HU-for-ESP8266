@@ -80,9 +80,10 @@ def main():
     (MAPPA / "firmware" / "morzsa" / "weights.h").write_text(fejlec(t, pont["words"], chip), encoding="utf-8")
     print("int8 próbakérdések: %d/%d, tanítókérdések betűre pontosan: %d/%d, súlyok: %d bájt" % (jo, len(eredm), pontos, len(tan), sum(a.nbytes for a in t.values())))
     helyes = {x["topic"]: x["assistant"] for x in tan}
-    vizsga = [dict(x, reply=chip.valasz(x["prompt"])[0]) for x in csak_uj(betolt("vizsga-kerdesek.json"), tan) if x["topic"] in helyes]
-    (KIMENET / "vizsga-int8.json").write_text(json.dumps(vizsga, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("int8 független vizsga: %d/%d" % (sum(x["reply"] == helyes[x["topic"]] for x in vizsga), len(vizsga)))
+    for nev, fajl, ki in (("független vizsga", "vizsga-kerdesek.json", "vizsga-int8.json"), ("új témák vizsgája", "vizsga-uj-kerdesek.json", "vizsga-uj-int8.json")):
+        vizsga = [dict(x, reply=chip.valasz(x["prompt"])[0]) for x in csak_uj(betolt(fajl), tan) if x["topic"] in helyes]
+        (KIMENET / ki).write_text(json.dumps(vizsga, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("int8 %s: %d/%d" % (nev, sum(x["reply"] == helyes[x["topic"]] for x in vizsga), len(vizsga)))
     for x in eredm:
         if x["expected_hint"] not in x["reply"]: print("  ", x["prompt"], "=>", x["reply"])
 

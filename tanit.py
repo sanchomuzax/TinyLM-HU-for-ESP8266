@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A magyar modell tanítása, videokártyán, ha van. --proba: 10% elkülönítve a mérésre; anélkül a teljes tanítóanyagon tanít.
+"""A magyar modell tanítása, videokártyán, ha van. --proba: 100 kérdés félretéve a mérésre; anélkül a teljes tanítóanyagon tanít.
 A próbakérdéseket szándékosan nem nézi meg: azokat csak a kész modellen, az exportal.py méri."""
 import argparse, random, time
 
@@ -10,7 +10,8 @@ from modell import EOS, KIMENET, SEP, UNK, V, BETUK, Morzsa, betolt, kodol, toke
 from temak_beszelgetes import NEM_TUDOM
 from temak_tudas import MUSZAKI_SABLONOK, SABLONOK
 
-LEPES, KOTEG, ATLAG, KIESES = 8000, 64, .999, .06
+KOTEG, ATLAG, KIESES, FELRE = 64, .999, .06, 100
+LATAS = 270  # ennyiszer kerül sorra átlagosan egy-egy kérdés; ebből jön ki a lépések száma
 ELOTAGOK = ["szia, ", "morzsa, ", "kérlek, ", "légyszi ", "figyelj, ", "na és ", "akkor ", "és "]
 UTOTAGOK = [" kérlek", " morzsa", " most", " pontosan", " röviden", " nekem"]
 
@@ -80,13 +81,14 @@ def ment(halo, szotar, nev="morzsa.pt"):
     ideiglenes.replace(KIMENET / nev)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--proba", action="store_true"); ap.add_argument("--lepes", type=int, default=LEPES)
+    ap = argparse.ArgumentParser(); ap.add_argument("--proba", action="store_true"); ap.add_argument("--lepes", type=int)
     a = ap.parse_args()
     random.seed(2026); torch.manual_seed(2026); torch.set_num_threads(3)
     adat = [(x["user"], x["assistant"]) for x in betolt("tanito-adat.json")]
     random.shuffle(adat)
-    n = len(adat) // 10 if a.proba else 0
+    n = min(FELRE, len(adat) // 10) if a.proba else 0
     felre, tanulo = adat[:n], adat[n:]
+    lepesek = a.lepes or LATAS * len(tanulo) // KOTEG
     szotar = ["<pad>", "<unk>"] + sorted({w for k, _ in tanulo for w in tokenek(k)})
     index = {w: i for i, w in enumerate(szotar)}
     gep = "cuda" if torch.cuda.is_available() else "cpu"
@@ -95,18 +97,19 @@ def main():
     atlag = {k: v.clone() for k, v in halo.state_dict().items()}
     print("szótár %d, paraméter %d, tanító %d, félretett %d, gép %s" % (len(szotar), sum(p.numel() for p in halo.parameters()), len(tanulo), n, gep), flush=True)
     kezd = time.time()
-    for lepes in range(1, a.lepes + 1):
-        for g in opt.param_groups: g["lr"] = .0025 if lepes < a.lepes * .6 else .0008
+    for lepes in range(1, lepesek + 1):
+        for g in opt.param_groups: g["lr"] = .0025 if lepes < lepesek * .6 else .0008
         x, y, w, szo = (v.to(gep) for v in koteg([minta(tanulo, index) for _ in range(KOTEG)]))
         logit, _ = halo(x, words=szo)
         hiba = (nn.functional.cross_entropy(logit.reshape(-1, V), y.reshape(-1), reduction="none", ignore_index=-100).reshape_as(w) * w).sum() / w.sum()
         opt.zero_grad(); hiba.backward(); nn.utils.clip_grad_norm_(halo.parameters(), 1.0); opt.step()
         atlag = atlagol(atlag, halo, min(ATLAG, (1 + lepes) / (10 + lepes)))
-        if lepes % 400 == 0 or lepes == a.lepes:
+        if lepes % 400 == 0 or lepes == lepesek:
             sima.load_state_dict(atlag)
-            sor = "lépés %d hiba %.4f idő %.0f mp" % (lepes, hiba.item(), time.time() - kezd)
-            if felre: sor += " félretett kérdések: %.0f%%" % (100 * mer(sima, index, felre, lambda r, v: r == v)[0])
-            else: ment(sima, szotar, "morzsa.pt" if lepes == a.lepes else "morzsa-felkesz.pt")
+            eltelt = time.time() - kezd
+            sor = "lépés %d/%d hiba %.4f idő %.0f mp, hátra kb. %.0f mp" % (lepes, lepesek, hiba.item(), eltelt, eltelt / lepes * (lepesek - lepes))
+            if felre and (lepes % 8000 == 0 or lepes == lepesek): sor += " félretett kérdések: %.0f%%" % (100 * mer(sima, index, felre, lambda r, v: r == v)[0])
+            if not felre: ment(sima, szotar, "morzsa.pt" if lepes == lepesek else "morzsa-felkesz.pt")
             print(sor, "|", valasz(sima, index, "ki vagy"), flush=True)
 
 if __name__ == "__main__":
